@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.27](https://github.com/visitorquery/react-hook/compare/v0.0.26...v0.0.27) (2026-12-13)
+
+
+### Bug Fixes
+
+* exports map points at the built index.mjs ([618d1fa](https://github.com/visitorquery/react-hook/commit/618d1fadfb7773b7f3e39fcd44fe9d4e16bdb371))
+* run the check once per session when the script is already loaded ([397eeea](https://github.com/visitorquery/react-hook/commit/397eeea42ffeca5484c2fc1cec123b32a4091316))
+
 ### [0.0.26](https://github.com/visitorquery/react-hook/compare/v0.0.25...v0.0.26) (2026-02-07)
 
 ### [0.0.25](https://github.com/visitorquery/react-hook/compare/v0.0.24...v0.0.25) (2026-02-07)
