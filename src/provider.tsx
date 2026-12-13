@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useState, useEffect, useMemo} from 'react';
+import React, {createContext, useContext, useState, useEffect, useMemo, useRef} from 'react';
 import {useScript} from "./hooks";
 
 // Define types
@@ -64,35 +64,51 @@ export function VisitorQueryProvider(
 		ended  : false,
 	});
 
+	// The run that is current. The effect fires on mount and again when the script
+	// status changes: when the script is already on the page (a remount, e.g. a new
+	// session) both would start a check, and the duplicate request fails and reports
+	// an error. A check runs once per key; callbacks of a superseded run are ignored.
+	const runKey = useRef<string | null>(null);
+
 	useEffect(() => {
 		// Only run if script is loaded and VisitorQuery is available
-		if (typeof window.VisitorQuery !== "undefined") {
-			window.VisitorQuery.run({
-				ApiKey   : apiKey,
-				Endpoint : endpoint || defaultEndpoint,
-				SessionId: sessionId,
-				onOpen   : () => {
-					setState({
-						started: true,
-						ended  : false,
-					});
-				},
-				onClose  : () => {
-					setState({
-						started: true,
-						ended  : true,
-					});
-				},
-				onError  : (err: Event) => {
-					setState({
-						started: true,
-						ended  : true,
-						errored: true,
-					});
-					console.error(err);
-				}
-			});
-		}
+		if (typeof window.VisitorQuery === "undefined") return;
+
+		const key = JSON.stringify([apiKey, endpoint || defaultEndpoint, sessionId, trigger]);
+		if (runKey.current === key) return;
+		const fresh = runKey.current !== null;
+		runKey.current = key;
+		const current = () => runKey.current === key;
+		if (fresh) setState({started: false, ended: false});
+
+		window.VisitorQuery.run({
+			ApiKey   : apiKey,
+			Endpoint : endpoint || defaultEndpoint,
+			SessionId: sessionId,
+			onOpen   : () => {
+				if (!current()) return;
+				setState({
+					started: true,
+					ended  : false,
+				});
+			},
+			onClose  : () => {
+				if (!current()) return;
+				setState({
+					started: true,
+					ended  : true,
+				});
+			},
+			onError  : (err: Event) => {
+				console.error(err);
+				if (!current()) return;
+				setState({
+					started: true,
+					ended  : true,
+					errored: true,
+				});
+			}
+		});
 	}, [apiKey, endpoint, sessionId, clientScript, trigger]);
 
 	// Create context value with memoization to prevent unnecessary renders

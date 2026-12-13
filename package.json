@@ -13,15 +13,22 @@
         }
     },
     "devDependencies": {
+        "@testing-library/react": "^16.3.3",
+        "@types/react": "^19.3.3",
         "@vitejs/plugin-react": "^4.3.4",
+        "jsdom": "^31.2.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
         "vite": "^6.2.5",
-        "vite-plugin-dts": "^4.5.3"
+        "vite-plugin-dts": "^4.5.3",
+        "vitest": "^3.2.7"
     },
     "access": "public",
     "scripts": {
         "build": "tsc --p ./tsconfig.build.json && vite build",
         "push": "git fetch --tags -f && standard-version && git push --follow-tags origin master && pnpm publish --access public",
-        "release": "pnpm run build && pnpm run push"
+        "release": "pnpm run build && pnpm run push",
+        "test": "vitest run"
     },
     "peerDependencies": {
         "@types/react": ">=16.8.0",
